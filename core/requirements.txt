@@ -1,0 +1,11 @@
+# design-workbench-desktop · core 底层能力层依赖
+# 安装：C:/Users/dengw/AppData/Local/Programs/Python/Python311/python.exe -m pip install -r core/requirements.txt
+# 以下六个为六工具必需依赖（均为开源许可，无需加密锁）：
+ezdxf>=1.4        # 出图/读图/计算：DXF 读写与精确几何（MIT）
+ifcopenshell>=0.8 # 建模/算量：IFC 模型读取、构件统计（LGPL/开源）
+trimesh>=4.0      # 建模：闭合轮廓拉伸重建 3D，导出 GLB/STL（MIT）
+shapely>=2.0      # 计算/建模：平面几何面积、有效性判定（BSD）
+numpy>=1.24       # 数值计算底座（ trimesh 依赖 ）
+Pillow>=10.0      # 图像处理底座
+# 可选（仅深化工具的 RTF→docx 需要，依赖 Microsoft Word COM）：
+# pywin32>=306

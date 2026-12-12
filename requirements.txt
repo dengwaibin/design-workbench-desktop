@@ -1,0 +1,27 @@
+# 设计工作台 Desktop — 运行依赖
+# Python >= 3.10
+
+# 界面框架与组件库
+# 注意：本机 PyQt-Fluent-Widgets 1.11.3 硬绑 PyQt5，混用 PySide6 会崩溃（exit -1073740791）
+PyQt5>=5.15
+PyQt-Fluent-Widgets>=1.5
+
+# Windows 下 Word COM 转换（交底模板转 docx，可选；非 Windows 可跳过）
+pywin32>=306; sys_platform == "win32"
+
+# 图纸处理（DXF 生成与读取）
+ezdxf>=1.1
+
+# BIM / IFC 读取
+ifcopenshell>=0.8
+
+# 三维几何与空间运算
+trimesh>=4.0
+shapely>=2.0
+
+# 基础运算与图像
+numpy>=1.24
+Pillow>=10.0
+
+# 打包分发
+pyinstaller>=6.0

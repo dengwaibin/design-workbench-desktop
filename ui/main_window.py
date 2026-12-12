@@ -32,24 +32,41 @@ class HomeInterface(QWidget):
         self._cards = {}
         self._build_ui()
 
+    # 流水线序号（工程视角：把「一排功能」变成「一条作业顺序」）
+    _FLOW_STEPS = ["①", "②", "③", "④", "⑤", "⑥"]
+
     def _build_ui(self):
         root = QVBoxLayout(self)
-        root.setContentsMargins(S.PAGE_MARGIN, S.SPACE_XL, S.PAGE_MARGIN, S.SPACE_LG)
+        root.setContentsMargins(S.PAGE_MARGIN, S.SPACE_MD, S.PAGE_MARGIN, S.SPACE_LG)
         root.setSpacing(S.SPACE_MD)
 
         # 页头
         title = TitleLabel("设计工作台")
         title.setObjectName("homeTitle")
         subtitle = SubtitleLabel("出图 · 读图 · 深化 · 计算 · 建模 · 算量，一体化设计作业")
-        hint = CaptionLabel("选择一个工具开始 · 六项能力由 core 层驱动，界面骨架已就绪")
+        hint = CaptionLabel("从出图到算量一条作业线 · 点流水步骤或下方卡片进入，每步由 core 层真实能力驱动")
         hint.setObjectName("hintText")
         root.addWidget(title)
         root.addWidget(subtitle)
         root.addSpacing(S.SPACE_XS)
         root.addWidget(hint)
-        root.addSpacing(S.SPACE_MD)
+        root.addSpacing(S.SPACE_SM)
 
-        # 六张卡片（3 列 x 2 行）
+        # ① 作业流水线：把六功能串成设计作业闭环（关键内容放中心路线）
+        flow_title = BodyLabel("作业流水线 · 按顺序推进")
+        flow_title.setObjectName("sectionTitle")
+        root.addWidget(flow_title)
+        root.addLayout(self._build_pipeline())
+        root.addSpacing(S.SPACE_SM)
+
+        # ② 关键数字区：只展示真实事实，不编造项目统计
+        root.addLayout(self._build_stats())
+        root.addSpacing(S.SPACE_SM)
+
+        # ③ 快速发起区：六张卡片（3 列 x 2 行）
+        grid_title = BodyLabel("快速进入")
+        grid_title.setObjectName("sectionTitle")
+        root.addWidget(grid_title)
         grid = QGridLayout()
         grid.setSpacing(S.SPACE_LG)
         grid.setContentsMargins(0, 0, 0, 0)
@@ -59,6 +76,62 @@ class HomeInterface(QWidget):
             grid.addWidget(card, idx // 3, idx % 3)
         root.addLayout(grid, 1)
         root.addStretch(1)
+
+    def _build_pipeline(self):
+        """作业流水线：六步一条线，点任一步进入对应工具页。"""
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(S.SPACE_XS)
+        for i, key in enumerate(TOOL_KEYS):
+            if i:
+                arrow = CaptionLabel("→")
+                arrow.setAlignment(Qt.AlignCenter)
+                row.addWidget(arrow)
+            meta = TOOL_META[key]
+            step = SimpleCardWidget()
+            step.setObjectName("flowStep_" + key)
+            step.setFixedHeight(S.FLOW_STEP_H)
+            step.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            step.setCursor(Qt.PointingHandCursor)
+            v = QVBoxLayout(step)
+            v.setContentsMargins(S.SPACE_SM, S.SPACE_SM, S.SPACE_SM, S.SPACE_SM)
+            v.setSpacing(2)
+            num = BodyLabel(self._FLOW_STEPS[i] + " " + meta["name"])
+            num.setAlignment(Qt.AlignCenter)
+            act = CaptionLabel(meta["subtitle"].split(" · ")[0])
+            act.setObjectName("hintText")
+            act.setAlignment(Qt.AlignCenter)
+            v.addWidget(num)
+            v.addWidget(act)
+            step.mousePressEvent = lambda e, k=key: self._emit_open(k)
+            row.addWidget(step)
+        return row
+
+    def _build_stats(self):
+        """关键数字区：只展示真实事实（不虚构任何项目统计）。"""
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(S.SPACE_MD)
+        stats = [
+            ("6 项", "核心能力 · 出图到算量全覆盖"),
+            ("本地", "离线运行 · 数据不离开本机"),
+            ("core", "真实驱动 · 非静态演示"),
+        ]
+        for value, desc in stats:
+            card = SimpleCardWidget()
+            card.setObjectName("statCard")
+            card.setFixedHeight(S.STAT_CARD_H)
+            card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            v = QVBoxLayout(card)
+            v.setContentsMargins(S.SPACE_MD, S.SPACE_SM, S.SPACE_MD, S.SPACE_SM)
+            v.setSpacing(2)
+            val = StrongBodyLabel(value)
+            lab = CaptionLabel(desc)
+            lab.setObjectName("hintText")
+            v.addWidget(val)
+            v.addWidget(lab)
+            row.addWidget(card)
+        return row
 
     def _build_tool_card(self, key):
         meta = TOOL_META[key]

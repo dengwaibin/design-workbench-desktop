@@ -18,8 +18,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtCore import QTimer
+from qfluentwidgets import SimpleCardWidget
 
 from ui import MainWindow
+from ui.widgets import TOOL_KEYS
 from main import Controller
 from core import selftest as CORE_ST
 import main as M
@@ -105,6 +107,13 @@ def main():
     check("窗口实例创建", win is not None)
     check("六页齐全", len(win.tool_pages) == 6, str(list(win.tool_pages)))
     check("窗口标题", win.windowTitle() == "设计工作台", win.windowTitle())
+    # 新增：首页作业流水线六步 + 关键数字区（行业规范升级）
+    home = win.home_interface
+    flow_steps = [home.findChild(SimpleCardWidget, "flowStep_" + k) for k in TOOL_KEYS]
+    check("首页流水线六步齐全", all(s is not None for s in flow_steps),
+          str([bool(s) for s in flow_steps]))
+    stat_cards = home.findChildren(SimpleCardWidget, "statCard")
+    check("首页关键数字区存在", len(stat_cards) >= 3, "count=%d" % len(stat_cards))
     win.grab().save(os.path.join(SHOT_DIR, "00_home.png"))
     print("  截图：00_home.png")
 

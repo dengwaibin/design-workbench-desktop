@@ -27,8 +27,10 @@ SPACE_LG = 24
 SPACE_XL = 32
 
 PAGE_MARGIN = SPACE_XL         # 页面左右留白
-CARD_MIN_H = 196               # 首页工具卡片最小高度
+CARD_MIN_H = 196               # 首页工具卡片最小高度（内容不重叠的下限，勿再调低）
 CARD_ICON = 40                 # 首页卡片图标边长
+FLOW_STEP_H = 64               # 首页流水线单步高度
+STAT_CARD_H = 56               # 首页关键数字卡片高度
 TOOL_ICON = 28                 # 工具页标题图标边长
 INPUT_MIN_H = 130              # 输入区占位最小高度
 RESULT_MIN_H = 210             # 结果区占位最小高度
@@ -60,5 +62,10 @@ def build_stylesheet():
     /* 状态文字 */
     QLabel#statusText {
         font-size: 12px;
+    }
+    /* 首页分区标题：加粗强调，不写死颜色以兼容深浅主题 */
+    QLabel#sectionTitle {
+        font-size: 13px;
+        font-weight: 600;
     }
     """ % CARD_BORDER_RADIUS
